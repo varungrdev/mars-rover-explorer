@@ -57,7 +57,8 @@ Interactive docs: http://127.0.0.1:8000/docs
 
 ## Deployment
 
-- **Vercel:** `vercel.json` + `api/index.py` run the FastAPI app as a Python serverless function (`vercel deploy --prod`).
+- **Vercel:** `vercel.json` (FastAPI service, entrypoint `api/index.py`) — deploy with `vercel deploy --prod`.
+  Live: https://mars-rover-explorer-liart.vercel.app
 - **Render:** `render.yaml` Blueprint (free web service). Dashboard → New → Blueprint → select this repo.
 
 ## Credits
