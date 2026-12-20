@@ -1,4 +1,7 @@
 .venv
+# local secrets: never upload (AUTH_USERS is set in the Vercel dashboard)
+.env
+.env.*
 **/__pycache__
 .pytest_cache
 tests
