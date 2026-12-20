@@ -9,8 +9,14 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Session expired or signed out in another tab: go back to the login page.
+  function toLogin() {
+    location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search);
+  }
+
   async function api(path) {
     const res = await fetch(path);
+    if (res.status === 401) { toLogin(); throw new Error(t("login.expired")); }
     if (!res.ok) {
       let msg = `HTTP ${res.status}`;
       try { const j = await res.json(); msg = typeof j.detail === "string" ? j.detail : msg; } catch (e) { /* ignore */ }
@@ -55,6 +61,7 @@
         this.active++;
         fetch(`/api/enhance?url=${encodeURIComponent(job.src)}`)
           .then(async (res) => {
+            if (res.status === 401) { toLogin(); throw new Error(t("login.expired")); }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const blob = await res.blob();
             const out = {

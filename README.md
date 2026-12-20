@@ -55,6 +55,22 @@ Full step-by-step instructions for installing on another computer (Windows, macO
 
 Interactive docs: http://127.0.0.1:8000/docs
 
+## Login
+
+The whole app (page, API, scripts) sits behind a login with exactly two accounts, `kavithalschool` and `admin`.
+There is no sign-up. Credentials are **not** in this repository. The app reads salted PBKDF2 hashes from the
+`AUTH_USERS` environment variable:
+
+```powershell
+python scripts/hash_password.py      # asks for both passwords, prints AUTH_USERS=...
+```
+
+- **Local:** put the printed line in a `.env` file in the project folder (git-ignored).
+- **Vercel / Render:** set `AUTH_USERS` in the project's environment variables.
+- If `AUTH_USERS` is missing, nobody can log in (the app fails closed).
+- Sessions are signed HttpOnly cookies valid for 12 hours. After 5 wrong attempts, the username is locked for 5 minutes.
+  Changing a password signs everyone out.
+
 ## Deployment
 
 - **Vercel:** `vercel.json` (FastAPI service, entrypoint `api/index.py`) — deploy with `vercel deploy --prod`.

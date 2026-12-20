@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
+from app.auth import Authenticator, hash_password, verify_password
 from app.enhancer import ImageEnhancer
 from app.nasa_client import MarsRoverClient, summarize_manifest
 
@@ -38,16 +39,131 @@ def handler(request: httpx.Request) -> httpx.Response:
     return httpx.Response(404, json={})
 
 
+# Test-only credentials (low iteration count for speed); the real ones live in AUTH_USERS.
+TEST_PW = {"kavithalschool": "test-pass-kavi-1", "admin": "test-pass-admin-1"}
+TEST_AUTH = ",".join(f"{u}:{hash_password(p, iterations=1000)}" for u, p in TEST_PW.items())
+
+
 @pytest.fixture
-def client():
-    with TestClient(main.app) as c:
+def anon():
+    """Client that is not logged in."""
+    main.app.state.auth = Authenticator(TEST_AUTH)
+    with TestClient(main.app, follow_redirects=False) as c:
         c.app.state.client = MarsRoverClient(transport=httpx.MockTransport(handler))
         yield c
 
 
+@pytest.fixture
+def client(anon):
+    """Client logged in as admin."""
+    r = anon.post("/login", data={"username": "admin", "password": TEST_PW["admin"], "next": "/"})
+    assert r.status_code == 303
+    yield anon
+
+
 def test_index_renders(client):
     r = client.get("/")
-    assert r.status_code == 200 and "lang-splash" in r.text
+    assert r.status_code == 200 and "lang-splash" in r.text and "admin" in r.text
+
+
+# ---- login ---------------------------------------------------------------------
+
+def test_everything_requires_login(anon):
+    r = anon.get("/")
+    assert r.status_code == 303 and r.headers["location"].startswith("/login?next=")
+    for path in ["/api/rovers", "/api/rovers/curiosity/latest", "/api/photos/1",
+                 "/api/enhance?url=https://mars.nasa.gov/x.jpg"]:
+        assert anon.get(path).status_code == 401, path
+    assert anon.get("/docs").status_code == 303
+    assert anon.get("/static/js/app.js").status_code == 303  # app code is private too
+
+
+def test_login_page_and_public_assets(anon):
+    r = anon.get("/login")
+    assert r.status_code == 200 and 'name="password"' in r.text
+    for path in ["/static/css/styles.css", "/static/js/i18n.js", "/static/js/login.js",
+                 "/static/locales/kn.json", "/healthz"]:
+        assert anon.get(path).status_code == 200, path
+
+
+@pytest.mark.parametrize("user", ["kavithalschool", "admin"])
+def test_both_users_can_log_in_and_out(anon, user):
+    r = anon.post("/login", data={"username": user, "password": TEST_PW[user], "next": "/#latest"})
+    assert r.status_code == 303 and r.headers["location"] == "/#latest"
+    cookie = r.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=lax" in cookie
+    assert anon.get("/api/rovers").status_code == 200
+    assert user in anon.get("/").text
+    assert anon.post("/logout").status_code == 303
+    assert anon.get("/api/rovers").status_code == 401
+
+
+@pytest.mark.parametrize("username,password", [
+    ("admin", "wrong"), ("admin", TEST_PW["kavithalschool"]), ("nobody", "anything"), ("", ""),
+    ("ADMIN", TEST_PW["admin"]),
+])
+def test_bad_credentials_rejected(anon, username, password):
+    r = anon.post("/login", data={"username": username, "password": password})
+    assert r.status_code == 401 and "login.error.invalid" in r.text
+    assert anon.get("/api/rovers").status_code == 401
+
+
+def test_no_signup_routes(anon):
+    for path in ["/signup", "/register", "/api/users", "/api/register"]:
+        assert anon.post(path, data={"username": "x", "password": "y"}).status_code in (401, 303, 404, 405)
+    # even when logged in there is nothing to create accounts with
+    anon.post("/login", data={"username": "admin", "password": TEST_PW["admin"]})
+    for path in ["/signup", "/register", "/api/users"]:
+        assert anon.post(path).status_code in (404, 405)
+
+
+def test_only_the_two_allowed_users_exist():
+    extra = TEST_AUTH + f",mallory:{hash_password('mallory-pass', iterations=1000)}"
+    auth = Authenticator(extra)
+    assert set(auth.users) == {"kavithalschool", "admin"}
+    assert not auth.check("mallory", "mallory-pass")
+
+
+def test_lockout_after_repeated_failures(anon):
+    for _ in range(5):
+        anon.post("/login", data={"username": "admin", "password": "nope"})
+    r = anon.post("/login", data={"username": "admin", "password": TEST_PW["admin"]})
+    assert r.status_code == 429 and "login.error.locked" in r.text
+
+
+def test_tampered_or_expired_cookie_rejected():
+    auth = Authenticator(TEST_AUTH)
+    good = auth.issue("admin")
+    assert auth.user_from_cookie(good) == "admin"
+    body, sig = good.split(".")
+    import base64
+    forged = base64.urlsafe_b64encode(b"kavithalschool|9999999999").rstrip(b"=").decode() + "." + sig
+    assert auth.user_from_cookie(forged) is None
+    assert auth.user_from_cookie(good, now=10**11) is None  # expired
+    # a cookie from a server with different passwords is not accepted
+    other = Authenticator(f"admin:{hash_password('a-different-pass', iterations=1000)}")
+    assert other.user_from_cookie(good) is None
+
+
+def test_open_redirect_blocked(anon):
+    for evil in ["https://evil.com", "//evil.com", "/\\evil.com"]:
+        r = anon.post("/login", data={"username": "admin", "password": TEST_PW["admin"], "next": evil})
+        assert r.headers["location"] == "/"
+        anon.post("/logout")
+
+
+def test_fails_closed_without_configuration(anon):
+    main.app.state.auth = Authenticator("")
+    r = anon.get("/login")
+    assert "login.error.notConfigured" in r.text
+    assert anon.post("/login", data={"username": "admin", "password": "x"}).status_code == 503
+
+
+def test_password_hashing():
+    h = hash_password("s3cret-pass", iterations=1000)
+    assert h.startswith("pbkdf2_sha256$1000$") and "s3cret" not in h
+    assert verify_password("s3cret-pass", h) and not verify_password("s3cret-pasS", h)
+    assert hash_password("same", iterations=1000) != hash_password("same", iterations=1000)  # salted
 
 
 def test_locales_have_same_keys():

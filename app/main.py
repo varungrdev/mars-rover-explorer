@@ -5,20 +5,22 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 from enum import Enum
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from .config import ALLOWED_IMAGE_HOSTS, BASE_DIR, ROVERS
+from .auth import COOKIE_NAME, SESSION_SECONDS, Authenticator, load_dotenv
+from .config import ALLOWED_IMAGE_HOSTS, BASE_DIR, PROJECT_DIR, ROVERS
 from .enhancer import ImageEnhancer
 from .nasa_client import MarsRoverClient, UpstreamError, summarize_manifest
 
 logging.basicConfig(level=logging.INFO)
+load_dotenv(PROJECT_DIR / ".env")  # local runs; on Vercel/Render AUTH_USERS is a real env var
 
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 DATE_RE = r"^\d{4}-\d{2}-\d{2}$"
@@ -41,9 +43,95 @@ async def lifespan(app: FastAPI):
     await app.state.http.aclose()
 
 
-app = FastAPI(title="Mars Rover Explorer", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Mars Rover Explorer", version="1.1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+app.state.auth = Authenticator()
+
+# ---- authentication ------------------------------------------------------------
+# Everything requires a login except the login page itself, the files it needs and
+# a health check for the hosting platform. There is no sign-up route.
+
+PUBLIC_PATHS = {"/login", "/healthz", "/static/css/styles.css", "/static/js/i18n.js",
+                "/static/js/login.js", "/static/locales/en.json", "/static/locales/kn.json"}
+
+
+def _current_user(request: Request) -> str | None:
+    return request.app.state.auth.user_from_cookie(request.cookies.get(COOKIE_NAME))
+
+
+def _safe_next(target: str | None) -> str:
+    """Only allow redirects back into this site (no open redirects)."""
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return "/"
+    return target
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if path in PUBLIC_PATHS:
+        return await call_next(request)
+    user = _current_user(request)
+    if user is None:
+        if path.startswith("/api/"):
+            return JSONResponse({"detail": "Login required"}, status_code=401)
+        target = path + (f"?{request.url.query}" if request.url.query else "")
+        return RedirectResponse(f"/login?next={quote(target, safe='')}", status_code=303)
+    request.state.user = user
+    return await call_next(request)
+
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    return {"ok": True}
+
+
+@app.get("/login", response_class=HTMLResponse, include_in_schema=False)
+async def login_page(request: Request, next: str = "/"):
+    if _current_user(request):
+        return RedirectResponse(_safe_next(next), status_code=303)
+    return _login_response(request, next)
+
+
+def _login_response(request: Request, next: str, error: str = "", username: str = "", status: int = 200):
+    auth: Authenticator = request.app.state.auth
+    if not auth.configured and not error:
+        error = "notConfigured"
+    return templates.TemplateResponse(request, "login.html", {
+        "next": _safe_next(next), "error": error, "username": username}, status_code=status)
+
+
+@app.post("/login", include_in_schema=False)
+async def login_submit(request: Request):
+    body = (await request.body())[:4096].decode("utf-8", "replace")
+    form = {k: v[0] for k, v in parse_qs(body, keep_blank_values=True).items()}
+    username = form.get("username", "").strip()[:64]
+    password = form.get("password", "")[:256]
+    nxt = form.get("next", "/")
+    auth: Authenticator = request.app.state.auth
+    client = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "")
+
+    if not auth.configured:
+        return _login_response(request, nxt, "notConfigured", username, 503)
+    if auth.locked_out(f"{username}|{client}"):
+        return _login_response(request, nxt, "locked", username, 429)
+    if not await run_in_threadpool(auth.check, username, password, client):
+        return _login_response(request, nxt, "invalid", username, 401)
+
+    resp = RedirectResponse(_safe_next(nxt), status_code=303)
+    secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    resp.set_cookie(COOKIE_NAME, auth.issue(username), max_age=SESSION_SECONDS,
+                    httponly=True, samesite="lax", secure=secure, path="/")
+    return resp
+
+
+@app.post("/logout", include_in_schema=False)
+async def logout():
+    resp = RedirectResponse("/login", status_code=303)
+    resp.delete_cookie(COOKIE_NAME, path="/")
+    return resp
 
 
 def _client(request: Request) -> MarsRoverClient:
@@ -61,7 +149,7 @@ async def _call(coro):
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def index(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    return templates.TemplateResponse(request, "index.html", {"user": request.state.user})
 
 
 # ---- JSON API ----------------------------------------------------------------

@@ -103,6 +103,7 @@
     <li>Create a virtual environment <span>Step 5</span></li>
     <li>Install the dependencies <span>Step 6</span></li>
     <li>Download the AI model <span>Step 7</span></li>
+    <li>Set up the login <span>Step 7B</span></li>
     <li>Start the application <span>Step 8</span></li>
     <li>Check that everything works <span>Step 9</span></li>
     <li>Run it again later <span>Step 10</span></li>
@@ -249,6 +250,21 @@ fsrcnn: ...\models\FSRCNN_x2.pb</pre>
   <div class="warn"><b>Computer without access to GitHub?</b>Copy <code>ESPCN_x2.pb</code> from another installation into the <code>models/</code> folder. Without the model the app still runs, but enhancement falls back to plain upscaling and sharpening instead of the neural network.</div>
 </section>
 
+<!-- ============ STEP 7B ============ -->
+<section>
+  <h2 class="step"><span class="n">7B</span> Set up the login</h2>
+  <p>The app is protected by a login. Exactly two accounts exist, <code>kavithalschool</code> and <code>admin</code>, and there is no way to create new ones. The passwords are <b>never stored in the code</b>. Each computer keeps salted password hashes in a private file called <code>.env</code>.</p>
+  <ol>
+    <li>Get the two passwords from the project administrator. They are deliberately not written in this guide.</li>
+    <li>Run the helper script. It asks for each password twice and hides what you type:
+<pre>python scripts/hash_password.py</pre></li>
+    <li>It prints one long line that starts with <code>AUTH_USERS=kavithalschool:pbkdf2_sha256$…</code>. Create a file named <code>.env</code> in the project folder (next to <code>run.py</code>) and paste that line into it.</li>
+  </ol>
+  <div class="warn"><b>Keep <code>.env</code> private.</b>Don't email it, share it or commit it to Git (it is already excluded through <code>.gitignore</code>). Anyone who sees the hashes could try to guess the passwords offline.</div>
+  <div class="note"><b>Without <code>.env</code> the app stays locked.</b>The login page then shows “Login is not configured” and nobody can sign in. This is on purpose: the app never opens up when the setting is missing.</div>
+  <p>To change a password later, run the script again and replace the line in <code>.env</code>. Everyone who is signed in is signed out automatically.</p>
+</section>
+
 <!-- ============ STEP 8 ============ -->
 <section>
   <h2 class="step"><span class="n">8</span> Start the application</h2>
@@ -283,6 +299,7 @@ python run.py</pre></div>
   <h2 class="step"><span class="n">9</span> Check that everything works</h2>
   <p>Work through this checklist in the browser:</p>
   <ul class="check">
+    <li>Opening the address shows the <b>sign-in page</b>. Sign in as <code>kavithalschool</code> or <code>admin</code>. A wrong password shows an error, and there is no sign-up option. After signing in, your username and a <b>Sign out</b> button appear at the top right.</li>
     <li>On first visit, a screen asks you to choose <b>ಕನ್ನಡ (Kannada)</b> or <b>English</b>. The whole page switches language, and you can change it any time from the top-right corner.</li>
     <li><b>Explore by date</b> tab: choose a rover. Its landing date, latest sol and photo count appear.</li>
     <li>Choose a camera. Each card shows its type, colour or grayscale, and purpose.</li>
@@ -295,7 +312,7 @@ python run.py</pre></div>
   <p>In a second terminal with the environment active, from the project folder, install the test tools once and run the tests:</p>
 <pre>pip install -r requirements-dev.txt
 pytest -q</pre>
-  <p>Expected result: <code>14 passed</code>. The tests don't need internet access.</p>
+  <p>Expected result: <code>30 passed</code>. The tests don't need internet access.</p>
   <h3>API documentation</h3>
   <p>While the server is running, interactive API documentation is at <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>.</p>
   <div class="ok"><b>Done!</b>If all the checks pass, the installation is complete.</div>
@@ -351,6 +368,9 @@ python run.py</pre></div>
 
   <div class="trouble"><h4>“python” is not recognized / command not found</h4>
     <p>Python isn't installed or isn't on PATH. On Windows, try <code>py</code> instead of <code>python</code>, or reinstall Python with “Add python.exe to PATH” ticked (Step 2). On macOS/Linux, use <code>python3</code>.</p></div>
+
+  <div class="trouble"><h4>“Login is not configured” or the password is never accepted</h4>
+    <p>The app can't find the password hashes. Check that <code>.env</code> is in the project folder (next to <code>run.py</code>), is named exactly <code>.env</code> (not <code>.env.txt</code>), and contains one line starting with <code>AUTH_USERS=</code> (Step 7B). Restart the server after changing it. After 5 wrong attempts, a username is locked for 5 minutes.</p></div>
 
   <div class="trouble"><h4>ModuleNotFoundError: No module named 'fastapi' (or 'cv2')</h4>
     <p>The virtual environment isn't active, or the packages weren't installed. Activate it (Step 5); the prompt should start with <code>(.venv)</code>. Then run <code>pip install -r requirements.txt</code> again.</p></div>
@@ -428,6 +448,7 @@ python -m venv .venv
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python scripts/download_models.py
+python scripts/hash_password.py  <span class="c"># → save output as .env</span>
 
 <span class="c"># every time</span>
 .\.venv\Scripts\Activate.ps1
@@ -441,6 +462,7 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python scripts/download_models.py
+python scripts/hash_password.py  <span class="c"># → save output as .env</span>
 
 <span class="c"># every time</span>
 source .venv/bin/activate

@@ -6,7 +6,7 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /api/rovers
+    healthCheckPath: /healthz
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
@@ -14,3 +14,7 @@ services:
       # free plan has 512 MB RAM: enhance one image at a time
       - key: ENHANCE_CONCURRENCY
         value: "1"
+      # password hashes for the two users; set in the dashboard, never in Git
+      # (generate with: python scripts/hash_password.py)
+      - key: AUTH_USERS
+        sync: false

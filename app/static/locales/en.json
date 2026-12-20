@@ -89,5 +89,17 @@
   "pager.prev": "Previous",
   "pager.next": "Next",
   "pager.page": "Page {p} of {n}",
-  "footer": "Data: NASA/JPL-Caltech via the Mars rover photos API. Rover images are in the public domain."
+  "login.subtitle": "Sign in to explore real photos from Mars.",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.show": "Show password",
+  "login.hide": "Hide password",
+  "login.note": "Access is limited to authorised users. New accounts cannot be created.",
+  "login.logout": "Sign out",
+  "login.error.invalid": "Incorrect username or password.",
+  "login.error.locked": "Too many failed attempts. Please wait 5 minutes and try again.",
+  "login.error.notConfigured": "Login is not configured on this server. Ask the administrator to set AUTH_USERS.",
+  "login.expired": "Your session has ended. Please sign in again.",
+  "footer":"Data: NASA/JPL-Caltech via the Mars rover photos API. Rover images are in the public domain."
 }

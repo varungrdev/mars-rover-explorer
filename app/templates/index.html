@@ -49,9 +49,21 @@
         <div class="brand-sub" data-i18n="app.tagline"></div>
       </div>
     </div>
-    <div class="lang-switch" role="group" data-i18n-aria="lang.label" aria-label="Language">
-      <button data-lang="kn" lang="kn">ಕನ್ನಡ</button>
-      <button data-lang="en" lang="en">English</button>
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" data-i18n-aria="lang.label" aria-label="Language">
+        <button data-lang="kn" lang="kn">ಕನ್ನಡ</button>
+        <button data-lang="en" lang="en">English</button>
+      </div>
+      <div class="user-chip" title="{{ user }}">
+        <span class="user-avatar" aria-hidden="true">{{ user[:1] | upper }}</span>
+        <span class="user-name">{{ user }}</span>
+      </div>
+      <form method="post" action="/logout" class="logout-form">
+        <button type="submit" class="btn ghost small-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span data-i18n="login.logout">Sign out</span>
+        </button>
+      </form>
     </div>
   </header>
 
