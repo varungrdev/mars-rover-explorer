@@ -60,6 +60,7 @@ Interactive docs: http://127.0.0.1:8000/docs
 - **Vercel:** `vercel.json` (FastAPI service, entrypoint `api/index.py`) — deploy with `vercel deploy --prod`.
   Live: https://mars-rover-explorer-liart.vercel.app
 - **Render:** `render.yaml` Blueprint (free web service). Dashboard → New → Blueprint → select this repo.
+  Redeploys automatically on every push to `main`. Live: https://mars-rover-explorer-ot80.onrender.com
 
 ## Credits
 
