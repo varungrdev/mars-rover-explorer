@@ -1,0 +1,16 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: mars-rover-explorer
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/rovers
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # free plan has 512 MB RAM: enhance one image at a time
+      - key: ENHANCE_CONCURRENCY
+        value: "1"

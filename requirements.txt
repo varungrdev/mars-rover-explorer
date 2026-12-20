@@ -1,0 +1,8 @@
+# Runtime dependencies (used by Vercel and Render). Dev/test extras: requirements-dev.txt
+fastapi>=0.110
+uvicorn[standard]>=0.29
+httpx>=0.27
+jinja2>=3.1
+numpy>=1.26
+# OpenCV 5 dropped the TensorFlow importer used by the super-resolution models
+opencv-contrib-python-headless>=4.9,<5

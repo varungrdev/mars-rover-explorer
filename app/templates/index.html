@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mars Rover Explorer</title>
+  <meta name="description" content="Browse real photos from NASA's Perseverance and Curiosity rovers, in English or Kannada, with AI image enhancement.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23d9542b'/><circle cx='36' cy='40' r='8' fill='%23a33a1a'/><circle cx='62' cy='62' r='11' fill='%23a33a1a'/></svg>">
+  <script>
+    // Hide the language splash before first paint if a language was already chosen.
+    try { var l = localStorage.getItem("mre.lang"); if (l) { document.documentElement.classList.add("lang-chosen"); document.documentElement.lang = l; } } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <!-- Language chooser shown on first visit -->
+  <div id="lang-splash" class="lang-splash" role="dialog" aria-modal="true" aria-labelledby="lang-splash-title">
+    <div class="lang-card">
+      <div class="planet" aria-hidden="true"></div>
+      <h1 id="lang-splash-title">
+        <span lang="en">Choose your language</span>
+        <span lang="kn" class="kn">ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</span>
+      </h1>
+      <div class="lang-options">
+        <button class="lang-option" data-lang="kn" lang="kn">
+          <span class="lang-glyph">ಕ</span>
+          <span class="lang-name">ಕನ್ನಡ</span>
+          <span class="lang-sub">Kannada</span>
+        </button>
+        <button class="lang-option" data-lang="en" lang="en">
+          <span class="lang-glyph">A</span>
+          <span class="lang-name">English</span>
+          <span class="lang-sub">ಇಂಗ್ಲಿಷ್</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <div class="brand-title" data-i18n="app.title">Mars Rover Explorer</div>
+        <div class="brand-sub" data-i18n="app.tagline"></div>
+      </div>
+    </div>
+    <div class="lang-switch" role="group" data-i18n-aria="lang.label" aria-label="Language">
+      <button data-lang="kn" lang="kn">ಕನ್ನಡ</button>
+      <button data-lang="en" lang="en">English</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="true" data-tab="explore">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12" /></svg>
+      <span data-i18n="tab.explore">Explore by date</span>
+    </button>
+    <button class="tab" role="tab" id="tab-latest" aria-controls="panel-latest" aria-selected="false" data-tab="latest">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+      <span data-i18n="tab.latest">Latest photos</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ================= Explore ================= -->
+    <section id="panel-explore" class="panel" role="tabpanel" aria-labelledby="tab-explore">
+      <ol class="steps">
+        <li class="step" id="step-rover" data-state="active">
+          <div class="step-head">
+            <span class="step-num">1</span>
+            <h2 data-i18n="step1.title">Choose a rover</h2>
+            <span class="step-choice" id="rover-choice"></span>
+            <button class="link-btn step-change" data-step="rover" data-i18n="btn.change">Change</button>
+          </div>
+          <div class="step-body">
+            <div class="rover-grid" id="rover-grid"></div>
+          </div>
+        </li>
+
+        <li class="step" id="step-camera" data-state="locked">
+          <div class="step-head">
+            <span class="step-num">2</span>
+            <h2 data-i18n="step2.title">Choose a camera</h2>
+            <span class="step-choice" id="camera-choice"></span>
+            <button class="link-btn step-change" data-step="camera" data-i18n="btn.change">Change</button>
+          </div>
+          <div class="step-body">
+            <div class="camera-grid" id="camera-grid"></div>
+          </div>
+          <p class="step-locked-msg" data-i18n="step.locked"></p>
+        </li>
+
+        <li class="step" id="step-date" data-state="locked">
+          <div class="step-head">
+            <span class="step-num">3</span>
+            <h2 data-i18n="step3.title">Choose an Earth date</h2>
+          </div>
+          <div class="step-body">
+            <form id="date-form" class="date-form">
+              <label class="field">
+                <span data-i18n="date.label">Earth date</span>
+                <input type="date" id="date-input" required>
+              </label>
+              <button type="submit" class="btn primary" id="show-photos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+                <span data-i18n="btn.showPhotos">Show photos</span>
+              </button>
+            </form>
+            <p class="date-info" id="date-info"></p>
+            <p class="date-warning" id="date-warning" hidden></p>
+            <div class="date-recent">
+              <div class="muted small" data-i18n="date.recent"></div>
+              <div class="chips" id="date-chips"></div>
+            </div>
+          </div>
+          <p class="step-locked-msg" data-i18n="step.locked"></p>
+        </li>
+      </ol>
+
+      <div id="explore-results" class="results" hidden></div>
+    </section>
+
+    <!-- ================= Latest ================= -->
+    <section id="panel-latest" class="panel" role="tabpanel" aria-labelledby="tab-latest" hidden>
+      <div class="latest-head">
+        <div>
+          <h2 data-i18n="latest.title">Latest from Mars</h2>
+          <p class="muted" data-i18n="latest.subtitle"></p>
+        </div>
+        <div class="segmented" id="latest-rover" role="group">
+          <button data-rover="perseverance" class="active" data-i18n="rover.perseverance">Perseverance</button>
+          <button data-rover="curiosity" data-i18n="rover.curiosity">Curiosity</button>
+        </div>
+      </div>
+      <div class="chips camera-filter" id="latest-cameras"></div>
+      <div id="latest-results" class="results"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer"></p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" data-close></div>
+    <div class="lightbox-panel">
+      <button class="icon-btn lightbox-close" data-close data-i18n-aria="lightbox.close" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+      <button class="icon-btn lightbox-nav prev" id="lb-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+      <button class="icon-btn lightbox-nav next" id="lb-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+      <div class="lightbox-stage" id="lb-stage"></div>
+      <aside class="lightbox-side">
+        <dl class="meta" id="lb-meta"></dl>
+        <div class="lightbox-actions">
+          <button class="btn ai" id="lb-enhance">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></svg>
+            <span data-i18n="enhance.single">Enhance this image using AI</span>
+          </button>
+          <a class="btn ghost" id="lb-download" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+            <span data-i18n="lightbox.download">Download</span>
+          </a>
+          <a class="btn ghost" id="lb-original" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
+            <span data-i18n="lightbox.original">Open original</span>
+          </a>
+        </div>
+        <p class="muted small" id="lb-model"></p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', path='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', path='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mars Rover Explorer – Installation Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --mars: #c2410c; --ink: #1f1b18; --muted: #6b625c; --line: #e7e1dc; --soft: #faf6f3; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  code, pre, kbd { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+  code { background: #f3ede8; padding: 1px 5px; border-radius: 4px; font-size: 9.5pt; }
+  pre { background: #1e1b22; color: #f4ede8; padding: 10px 14px; border-radius: 8px; font-size: 9.2pt; line-height: 1.45;
+        white-space: pre-wrap; word-break: break-word; margin: 8px 0 10px; page-break-inside: avoid; }
+  pre .c { color: #9b8f88; }
+  pre .p { color: #ff8a4c; user-select: none; }
+  a { color: var(--mars); }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always;
+           padding: 10mm 4mm; }
+  .cover .planet { width: 120px; height: 120px; border-radius: 50%;
+     background: radial-gradient(circle at 32% 30%, #ffb38a 0%, transparent 35%), radial-gradient(circle at 65% 70%, #8c2f12 0 10%, transparent 11%),
+                 radial-gradient(circle at 40% 40%, #e2572b, #7a2410 75%); }
+  .cover h1 { font-size: 34pt; letter-spacing: -0.02em; margin-top: 28px; }
+  .cover .sub { font-size: 15pt; color: var(--mars); margin-top: 6px; }
+  .cover .lead { font-size: 11.5pt; color: var(--muted); max-width: 140mm; margin-top: 18px; }
+  .cover .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; border-top: 2px solid var(--ink); padding-top: 14px; font-size: 10pt; }
+  .cover .facts b { display: block; font-size: 8.5pt; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+  /* contents */
+  .toc { page-break-after: always; }
+  .toc h2 { font-size: 18pt; margin-bottom: 14px; }
+  .toc ol { padding-left: 0; list-style: none; counter-reset: t; margin: 0; }
+  .toc li { counter-increment: t; display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 11pt; }
+  .toc li::before { content: counter(t, decimal-leading-zero); color: var(--mars); font-weight: 700; width: 26px; }
+  .toc li span { color: var(--muted); margin-left: auto; font-size: 9.5pt; }
+
+  section { margin-bottom: 18px; }
+  section.break { page-break-before: always; }
+  h2.step { font-size: 15pt; display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h2.step .n { background: var(--mars); color: #fff; border-radius: 50%; width: 28px; height: 28px; display: inline-grid; place-items: center; font-size: 11pt; flex: none; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; page-break-after: avoid; }
+  h2.step { page-break-after: avoid; }
+  h3 + pre, h3 + p, h3 + ol, h3 + table { page-break-before: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+
+  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; page-break-inside: avoid; }
+  .os > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 4px; background: #fff; }
+  .os h4 { margin: 2px 0 4px; font-size: 10pt; color: var(--mars); }
+
+  .note, .warn, .ok { border-left: 4px solid; padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; page-break-inside: avoid; font-size: 10pt; }
+  .note { border-color: #2563eb; background: #eff5ff; }
+  .warn { border-color: #d97706; background: #fff7eb; }
+  .ok { border-color: #059669; background: #ecfdf5; }
+  .note b:first-child, .warn b:first-child, .ok b:first-child { display: block; margin-bottom: 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.6pt; page-break-inside: avoid; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td code { white-space: nowrap; }
+
+  .trouble { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; page-break-inside: avoid; }
+  .trouble h4 { margin: 0 0 4px; font-size: 10.5pt; }
+  .trouble h4::before { content: "⚠ "; color: #d97706; }
+  .check { list-style: none; padding-left: 0; }
+  .check li::before { content: "☐  "; color: var(--mars); font-weight: 700; }
+  .tree { font-size: 9pt; }
+  footer.end { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div>
+    <div class="planet"></div>
+    <h1>Mars Rover Explorer</h1>
+    <div class="sub">Step-by-step installation guide</div>
+    <p class="lead">How to install and run this web app on a new computer (Windows, macOS or Linux). The app shows NASA's Perseverance and Curiosity rover photos in English or Kannada and can enhance them with AI.</p>
+  </div>
+  <div class="facts">
+    <div><b>Technology</b>Python · FastAPI · OpenCV (ESPCN neural network) · HTML/CSS/JS</div>
+    <div><b>Time needed</b>About 10–15 minutes (most of it downloading packages)</div>
+    <div><b>Disk space</b>About 300 MB, including the virtual environment</div>
+    <div><b>Internet</b>Needed during installation and while using the app</div>
+    <div><b>Default address</b>http://127.0.0.1:8000</div>
+    <div><b>Guide version</b>1.0 · December 2026</div>
+  </div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li>System requirements <span>Step 1</span></li>
+    <li>Install Python <span>Step 2</span></li>
+    <li>Copy the project to the new computer <span>Step 3</span></li>
+    <li>Open a terminal in the project folder <span>Step 4</span></li>
+    <li>Create a virtual environment <span>Step 5</span></li>
+    <li>Install the dependencies <span>Step 6</span></li>
+    <li>Download the AI model <span>Step 7</span></li>
+    <li>Start the application <span>Step 8</span></li>
+    <li>Check that everything works <span>Step 9</span></li>
+    <li>Run it again later <span>Step 10</span></li>
+    <li>Optional: open it from other devices on your network <span>Step 11</span></li>
+    <li>Troubleshooting <span>Appendix A</span></li>
+    <li>Project structure and API reference <span>Appendix B</span></li>
+    <li>Quick-start cheat sheet <span>Appendix C</span></li>
+  </ol>
+</div>
+
+<!-- ============ STEP 1 ============ -->
+<section>
+  <h2 class="step"><span class="n">1</span> System requirements</h2>
+  <table>
+    <tr><th style="width:28%">Item</th><th>Requirement</th></tr>
+    <tr><td>Operating system</td><td>Windows 10/11, macOS 12 or newer, or a current Linux (Ubuntu 22.04+, Debian 12+, Fedora, …)</td></tr>
+    <tr><td>Python</td><td><b>3.10 or newer</b>, 64-bit. Developed and tested with Python 3.15.</td></tr>
+    <tr><td>Memory</td><td>4 GB RAM minimum; 8 GB recommended for AI enhancement</td></tr>
+    <tr><td>Processor</td><td>Any modern 64-bit CPU. No graphics card (GPU) is needed: the AI runs on the CPU.</td></tr>
+    <tr><td>Browser</td><td>A current Chrome, Edge, Firefox or Safari</td></tr>
+    <tr><td>Network access</td><td>
+      <code>pypi.org</code> and <code>files.pythonhosted.org</code> (installing packages) ·
+      <code>github.com</code> (AI model, one-time) ·
+      <code>rovers.nebulum.one</code> (rover photo API) ·
+      <code>mars.nasa.gov</code> (images) ·
+      <code>fonts.googleapis.com</code> (fonts, optional)</td></tr>
+  </table>
+  <div class="note"><b>No API key is needed.</b>The rover photo API is public, so you don't need any accounts or keys.</div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section>
+  <h2 class="step"><span class="n">2</span> Install Python</h2>
+  <p>First check whether a suitable Python is already installed. Open a terminal (see Step 4 for how) and run:</p>
+  <div class="os">
+    <div><h4>Windows</h4><pre>python --version</pre></div>
+    <div><h4>macOS / Linux</h4><pre>python3 --version</pre></div>
+  </div>
+  <p>If it prints <code>Python 3.10</code> or higher, go to Step 3. Otherwise install it:</p>
+
+  <h3>Windows</h3>
+  <ol>
+    <li>Go to <a href="https://www.python.org/downloads/">python.org/downloads</a> and download the latest <b>Windows installer (64-bit)</b>.</li>
+    <li>Run the installer. On the first screen, <b>tick “Add python.exe to PATH”</b>, then click <i>Install Now</i>.</li>
+    <li>Close and reopen your terminal, then run <code>python --version</code> again to confirm.</li>
+  </ol>
+  <div class="warn"><b>Forgot to tick “Add to PATH”?</b>Run the installer again, choose <i>Modify</i>, and enable “Add Python to environment variables”. You can also use the <code>py</code> launcher instead of <code>python</code> (for example, <code>py -m venv .venv</code>).</div>
+
+  <h3>macOS</h3>
+  <p>Download the macOS installer from <a href="https://www.python.org/downloads/">python.org</a>, or use Homebrew:</p>
+  <pre>brew install python</pre>
+
+  <h3>Linux (Ubuntu / Debian)</h3>
+  <pre>sudo apt update
+sudo apt install python3 python3-venv python3-pip</pre>
+  <p>On Fedora: <code>sudo dnf install python3 python3-pip</code></p>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section>
+  <h2 class="step"><span class="n">3</span> Copy the project to the new computer</h2>
+  <p>Copy the whole project folder (for example as a ZIP file, on a USB drive, or through Git) to the new computer. Put it somewhere simple, such as <code>C:\Projects\mars-rover-explorer</code> or <code>~/projects/mars-rover-explorer</code>.</p>
+  <p><b>Copy these items:</b></p>
+  <ul>
+    <li><code>app/</code> – the application (backend, web page, styles, scripts, translations)</li>
+    <li><code>models/</code> – the AI model files (optional; Step 7 can download them again)</li>
+    <li><code>scripts/</code>, <code>tests/</code>, <code>docs/</code></li>
+    <li><code>requirements.txt</code>, <code>requirements-dev.txt</code>, <code>run.py</code>, <code>README.md</code>, <code>.gitignore</code></li>
+    <li>For cloud hosting only: <code>api/</code>, <code>vercel.json</code>, <code>.vercelignore</code>, <code>render.yaml</code>, <code>.python-version</code></li>
+  </ul>
+  <div class="warn"><b>Do NOT copy the <code>.venv</code> folder.</b>A virtual environment only works on the computer and folder it was created on. You can also leave out <code>.pytest_cache</code>; any <code>__pycache__</code> folders are harmless cache files. You will create a fresh <code>.venv</code> in Step 5.</div>
+  <h3>To make a clean ZIP on the original Windows computer</h3>
+  <p>In PowerShell, from inside the project folder:</p>
+<pre>Compress-Archive -Path app, models, scripts, tests, docs, requirements.txt, requirements-dev.txt, run.py, README.md, .gitignore `
+  -DestinationPath ..\mars-rover-explorer.zip</pre>
+  <p>On the new computer, extract the ZIP to a folder of your choice.</p>
+  <h3>Or use Git</h3>
+<pre>git clone &lt;your-repository-url&gt; mars-rover-explorer</pre>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section>
+  <h2 class="step"><span class="n">4</span> Open a terminal in the project folder</h2>
+  <div class="os">
+    <div><h4>Windows</h4>
+      <p>Open the project folder in File Explorer, right-click an empty area and choose <b>Open in Terminal</b>.<br>Or open PowerShell and run:</p>
+      <pre>cd "C:\Projects\mars-rover-explorer"</pre></div>
+    <div><h4>macOS / Linux</h4>
+      <p>Open the <b>Terminal</b> app and run:</p>
+      <pre>cd ~/projects/mars-rover-explorer</pre></div>
+  </div>
+  <p>Check that you are in the right place: listing the folder (<code>dir</code> on Windows, <code>ls</code> on macOS/Linux) should show <code>app</code>, <code>requirements.txt</code> and <code>run.py</code>.</p>
+  <div class="note"><b>Folder names with spaces</b>work fine, but put the path in quotes when you type it, as shown above.</div>
+</section>
+
+<!-- ============ STEP 5 ============ -->
+<section>
+  <h2 class="step"><span class="n">5</span> Create a virtual environment</h2>
+  <p>A virtual environment is a private folder (<code>.venv</code>) that holds this project's Python packages, so they don't clash with anything else on the computer.</p>
+  <div class="os">
+    <div><h4>Windows (PowerShell)</h4>
+<pre>python -m venv .venv
+.\.venv\Scripts\Activate.ps1</pre></div>
+    <div><h4>macOS / Linux</h4>
+<pre>python3 -m venv .venv
+source .venv/bin/activate</pre></div>
+  </div>
+  <p>When it is active, your prompt starts with <code>(.venv)</code>. <b>Every later command assumes the environment is active.</b></p>
+  <div class="warn"><b>Windows: “running scripts is disabled on this system”</b>PowerShell blocks activation scripts by default. Allow them for your user account only (this is a one-time change), then activate again:
+<pre>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</pre>
+    If you'd rather not change this setting, use Command Prompt (<code>cmd</code>) and run <code>.venv\Scripts\activate.bat</code> instead.</div>
+</section>
+
+<!-- ============ STEP 6 ============ -->
+<section>
+  <h2 class="step"><span class="n">6</span> Install the dependencies</h2>
+  <p>With the environment active, update pip and install the project's packages:</p>
+<pre>python -m pip install --upgrade pip
+pip install -r requirements.txt</pre>
+  <p>This downloads about 100 MB and takes 1–5 minutes. The packages are:</p>
+  <table>
+    <tr><th style="width:36%">Package</th><th>Used for</th></tr>
+    <tr><td><code>fastapi</code>, <code>uvicorn[standard]</code></td><td>Web server and API (backend)</td></tr>
+    <tr><td><code>httpx</code></td><td>Requests to the Mars rover photo API and NASA image servers</td></tr>
+    <tr><td><code>jinja2</code></td><td>Building the web page on the server</td></tr>
+    <tr><td><code>opencv-contrib-python-headless</code> (&lt; 5)</td><td>AI super-resolution (ESPCN neural network) and image processing</td></tr>
+    <tr><td><code>numpy</code></td><td>Image data handling</td></tr>
+    <tr><td><code>pytest</code> (in <code>requirements-dev.txt</code>)</td><td>Automated tests – only needed if you run the tests (Step 9)</td></tr>
+  </table>
+  <div class="warn"><b>Keep OpenCV below version 5.</b><code>requirements.txt</code> already pins <code>opencv-contrib-python-headless&gt;=4.9,&lt;5</code>. OpenCV 5 can no longer load the AI model format this project uses. Don't upgrade it manually.</div>
+  <div class="note"><b>Linux only:</b> if importing OpenCV later fails with a message about <code>libGL</code> or <code>libgthread</code>, install the system libraries:
+<pre>sudo apt install libgl1 libglib2.0-0</pre></div>
+</section>
+
+<!-- ============ STEP 7 ============ -->
+<section>
+  <h2 class="step"><span class="n">7</span> Download the AI model</h2>
+  <p>The image enhancer uses a small pre-trained neural network (<b>ESPCN ×2</b>, about 90 KB). If you copied the <code>models/</code> folder in Step 3, you already have it. Otherwise download it now:</p>
+<pre>python scripts/download_models.py</pre>
+  <p>Expected output:</p>
+<pre>espcn: ...\models\ESPCN_x2.pb
+fsrcnn: ...\models\FSRCNN_x2.pb</pre>
+  <div class="note"><b>Optional step.</b>If you skip it, the app downloads the model automatically the first time someone clicks “Enhance image using AI”. Downloading it now makes sure the first enhancement is fast and works even if GitHub is blocked later.</div>
+  <div class="warn"><b>Computer without access to GitHub?</b>Copy <code>ESPCN_x2.pb</code> from another installation into the <code>models/</code> folder. Without the model the app still runs, but enhancement falls back to plain upscaling and sharpening instead of the neural network.</div>
+</section>
+
+<!-- ============ STEP 8 ============ -->
+<section>
+  <h2 class="step"><span class="n">8</span> Start the application</h2>
+<pre>python run.py</pre>
+  <p>When the server is ready you will see something like:</p>
+<pre>INFO:     Started server process [12345]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</pre>
+  <p>Now open <b><a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a></b> in your browser.</p>
+  <p>Keep the terminal window open while you use the app. To stop the server, click the terminal and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+
+  <h3>Settings (optional)</h3>
+  <p><code>run.py</code> reads these environment variables:</p>
+  <table>
+    <tr><th style="width:18%">Variable</th><th style="width:22%">Default</th><th>Meaning</th></tr>
+    <tr><td><code>PORT</code></td><td><code>8000</code></td><td>Port the server listens on. Change it if 8000 is already in use.</td></tr>
+    <tr><td><code>HOST</code></td><td><code>127.0.0.1</code></td><td>Network address. <code>127.0.0.1</code> means only this computer can open the app; <code>0.0.0.0</code> allows other devices on the network (Step 11).</td></tr>
+    <tr><td><code>RELOAD</code></td><td><code>0</code></td><td>Set to <code>1</code> to restart the server automatically when you edit code (development only).</td></tr>
+  </table>
+  <div class="os">
+    <div><h4>Windows (PowerShell)</h4>
+<pre>$env:PORT = "8080"
+python run.py</pre></div>
+    <div><h4>macOS / Linux</h4>
+<pre>PORT=8080 python run.py</pre></div>
+  </div>
+</section>
+
+<!-- ============ STEP 9 ============ -->
+<section>
+  <h2 class="step"><span class="n">9</span> Check that everything works</h2>
+  <p>Work through this checklist in the browser:</p>
+  <ul class="check">
+    <li>On first visit, a screen asks you to choose <b>ಕನ್ನಡ (Kannada)</b> or <b>English</b>. The whole page switches language, and you can change it any time from the top-right corner.</li>
+    <li><b>Explore by date</b> tab: choose a rover. Its landing date, latest sol and photo count appear.</li>
+    <li>Choose a camera. Each card shows its type, colour or grayscale, and purpose.</li>
+    <li>Choose an Earth date (or click one of the suggested dates) and click <b>Show photos</b>. A grid of photos appears.</li>
+    <li>Turn on <b>Enhance image using AI</b>. The photos get an “AI enhanced” badge after a few seconds each.</li>
+    <li>Click a photo. The viewer opens with a before/after slider, a Download button and an “Open original” link.</li>
+    <li>The <b>Latest photos</b> tab shows the newest photos from each rover, with camera filters.</li>
+  </ul>
+  <h3>Automated tests (optional)</h3>
+  <p>In a second terminal with the environment active, from the project folder, install the test tools once and run the tests:</p>
+<pre>pip install -r requirements-dev.txt
+pytest -q</pre>
+  <p>Expected result: <code>14 passed</code>. The tests don't need internet access.</p>
+  <h3>API documentation</h3>
+  <p>While the server is running, interactive API documentation is at <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>.</p>
+  <div class="ok"><b>Done!</b>If all the checks pass, the installation is complete.</div>
+</section>
+
+<!-- ============ STEP 10 ============ -->
+<section>
+  <h2 class="step"><span class="n">10</span> Run it again later</h2>
+  <p>You only install once. After that, each time you want to use the app:</p>
+  <div class="os">
+    <div><h4>Windows (PowerShell)</h4>
+<pre>cd "C:\Projects\mars-rover-explorer"
+.\.venv\Scripts\Activate.ps1
+python run.py</pre></div>
+    <div><h4>macOS / Linux</h4>
+<pre>cd ~/projects/mars-rover-explorer
+source .venv/bin/activate
+python run.py</pre></div>
+  </div>
+  <p>Then open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.</p>
+  <h3>Windows shortcut (optional)</h3>
+  <p>Save the following as <code>start.bat</code> in the project folder. Double-click it to start the app and open the browser:</p>
+<pre>@echo off
+cd /d "%~dp0"
+start "" http://127.0.0.1:8000
+.venv\Scripts\python.exe run.py</pre>
+  <h3>Uninstall</h3>
+  <p>Stop the server and delete the project folder. Everything, including the <code>.venv</code> environment, lives inside it. Python itself can stay installed.</p>
+</section>
+
+<!-- ============ STEP 11 ============ -->
+<section>
+  <h2 class="step"><span class="n">11</span> Optional: open it from other devices on your network</h2>
+  <p>To use the app from a phone or another computer on the same Wi-Fi or office network:</p>
+  <ol>
+    <li>Start the server on all network interfaces:
+      <div class="os" style="margin-top:6px">
+        <div><h4>Windows (PowerShell)</h4><pre>$env:HOST = "0.0.0.0"
+python run.py</pre></div>
+        <div><h4>macOS / Linux</h4><pre>HOST=0.0.0.0 python run.py</pre></div>
+      </div></li>
+    <li>Find this computer's local IP address: <code>ipconfig</code> on Windows (look for “IPv4 Address”), or <code>ip addr</code> on Linux / <code>ipconfig getifaddr en0</code> on macOS.</li>
+    <li>On the other device, open <code>http://&lt;that-IP-address&gt;:8000</code>, for example <code>http://192.168.1.25:8000</code>.</li>
+    <li>If it doesn't load, allow Python through the computer's firewall. Windows usually asks the first time; choose <b>Private networks</b>.</li>
+  </ol>
+  <div class="warn"><b>Security note</b>This setup is meant for trusted home or office networks. It has no login or HTTPS. To put it on the public internet, run it behind a web server such as Nginx or Caddy with HTTPS, and start it without <code>RELOAD</code>. You can use several worker processes:
+<pre>uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2</pre></div>
+</section>
+
+<!-- ============ APPENDIX A ============ -->
+<section class="break">
+  <h2 class="step"><span class="n">A</span> Troubleshooting</h2>
+
+  <div class="trouble"><h4>“python” is not recognized / command not found</h4>
+    <p>Python isn't installed or isn't on PATH. On Windows, try <code>py</code> instead of <code>python</code>, or reinstall Python with “Add python.exe to PATH” ticked (Step 2). On macOS/Linux, use <code>python3</code>.</p></div>
+
+  <div class="trouble"><h4>ModuleNotFoundError: No module named 'fastapi' (or 'cv2')</h4>
+    <p>The virtual environment isn't active, or the packages weren't installed. Activate it (Step 5); the prompt should start with <code>(.venv)</code>. Then run <code>pip install -r requirements.txt</code> again.</p></div>
+
+  <div class="trouble"><h4>Port 8000 is already in use (“address already in use” / error 10048)</h4>
+    <p>Another program, or a second copy of this app, is using the port. Stop it, or start on another port with <code>PORT=8080</code> (Step 8), then open <code>http://127.0.0.1:8080</code>.</p></div>
+
+  <div class="trouble"><h4>Enhancement says “sharpen-only” or “lanczos” instead of “espcn-x2”</h4>
+    <p><b>lanczos</b> means the AI model could not be loaded. Run <code>python scripts/download_models.py</code> and check that <code>models/ESPCN_x2.pb</code> exists. Also check that OpenCV is below version 5: <code>python -c "import cv2; print(cv2.__version__)"</code> should print <code>4.x</code>. If it prints 5.x, run <code>pip install "opencv-contrib-python-headless&lt;5"</code>.<br>
+    <b>sharpen-only</b> appears only for unusually large images (over 2048 px). Those are sharpened without being upscaled.</p></div>
+
+  <div class="trouble"><h4>Photos or rover information don't load (“Could not reach the rover API”)</h4>
+    <p>The server can't reach <code>rovers.nebulum.one</code>. Check the internet connection. On company networks, a proxy or firewall may block it; ask IT to allow <code>rovers.nebulum.one</code> and <code>mars.nasa.gov</code>. If you must use a proxy, set the <code>HTTPS_PROXY</code> environment variable before starting the app.</p></div>
+
+  <div class="trouble"><h4>Photo grid shows empty tiles</h4>
+    <p>The browser can't load images from <code>mars.nasa.gov</code> (network filter or ad-blocker). Allow that site, or try another browser.</p></div>
+
+  <div class="trouble"><h4>Kannada text looks plain or shows boxes</h4>
+    <p>The app loads the “Noto Sans Kannada” font from Google Fonts. Without internet access to <code>fonts.googleapis.com</code>, the browser uses a system font instead. Windows 10/11 and macOS include Kannada fonts. On Linux, install one with <code>sudo apt install fonts-noto-core</code>.</p></div>
+
+  <div class="trouble"><h4>pip install fails while building OpenCV or NumPy</h4>
+    <p>pip found no ready-made package (wheel) for your Python version, so it tried to compile from source. Update pip (<code>python -m pip install --upgrade pip</code>) and try again. If it still fails, install a slightly older Python release (for example 3.12 or 3.13) and repeat from Step 5.</p></div>
+
+  <div class="trouble"><h4>Enhancement is slow</h4>
+    <p>Each photo takes about 2–5 seconds on a typical laptop CPU. The app enhances two photos at a time and keeps the last 40 results in memory, so a repeated request returns instantly. A faster CPU helps; a graphics card isn't used.</p></div>
+</section>
+
+<!-- ============ APPENDIX B ============ -->
+<section class="break">
+  <h2 class="step"><span class="n">B</span> Project structure and API reference</h2>
+<pre class="tree">mars-rover-explorer/
+├── app/
+│   ├── main.py            <span class="c"># FastAPI app: web page + JSON API + /api/enhance</span>
+│   ├── nasa_client.py     <span class="c"># Client for rovers.nebulum.one, with a 15-minute cache</span>
+│   ├── enhancer.py        <span class="c"># AI pipeline: denoise → ESPCN ×2 → contrast → sharpen</span>
+│   ├── config.py          <span class="c"># Rovers, cameras, allowed image hosts</span>
+│   ├── templates/index.html
+│   └── static/
+│       ├── css/styles.css
+│       ├── js/app.js, js/i18n.js
+│       └── locales/en.json, kn.json   <span class="c"># English and Kannada text</span>
+├── models/                <span class="c"># ESPCN_x2.pb, FSRCNN_x2.pb (AI model files)</span>
+├── scripts/download_models.py
+├── tests/test_app.py
+├── docs/                  <span class="c"># this guide</span>
+├── api/index.py           <span class="c"># Vercel entry point</span>
+├── vercel.json, render.yaml  <span class="c"># cloud deployment settings</span>
+├── requirements.txt       <span class="c"># runtime packages (requirements-dev.txt adds pytest)</span>
+└── run.py                <span class="c"># start script (HOST / PORT / RELOAD)</span></pre>
+
+  <h3>Endpoints served by the app</h3>
+  <table>
+    <tr><th style="width:45%">Request</th><th>Returns</th></tr>
+    <tr><td><code>GET /</code></td><td>The web application</td></tr>
+    <tr><td><code>GET /api/rovers</code></td><td>Rovers and their cameras</td></tr>
+    <tr><td><code>GET /api/rovers/{rover}/manifest?camera=</code></td><td>Mission stats and the dates with photos</td></tr>
+    <tr><td><code>GET /api/rovers/{rover}/photos?earth_date=&amp;camera=</code></td><td>Photos for a date (or <code>sol=</code>), optionally for one camera</td></tr>
+    <tr><td><code>GET /api/rovers/{rover}/latest</code></td><td>The rover's latest photos</td></tr>
+    <tr><td><code>GET /api/photos/{id}</code></td><td>A single photo</td></tr>
+    <tr><td><code>GET /api/enhance?url=</code></td><td>AI-enhanced JPEG (only for <code>*.nasa.gov</code> image addresses)</td></tr>
+    <tr><td><code>GET /docs</code></td><td>Interactive API documentation</td></tr>
+  </table>
+  <p><code>{rover}</code> is <code>perseverance</code> or <code>curiosity</code>.</p>
+</section>
+
+<!-- ============ APPENDIX C ============ -->
+<section class="break">
+  <h2 class="step"><span class="n">C</span> Quick-start cheat sheet</h2>
+  <div class="os">
+    <div><h4>Windows (PowerShell)</h4>
+<pre><span class="c"># one-time setup</span>
+cd "C:\Projects\mars-rover-explorer"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python scripts/download_models.py
+
+<span class="c"># every time</span>
+.\.venv\Scripts\Activate.ps1
+python run.py
+<span class="c"># → http://127.0.0.1:8000</span></pre></div>
+    <div><h4>macOS / Linux</h4>
+<pre><span class="c"># one-time setup</span>
+cd ~/projects/mars-rover-explorer
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python scripts/download_models.py
+
+<span class="c"># every time</span>
+source .venv/bin/activate
+python run.py
+<span class="c"># → http://127.0.0.1:8000</span></pre></div>
+  </div>
+  <footer class="end">Mars Rover Explorer · Installation Guide v1.0 · Rover images courtesy NASA/JPL-Caltech (public domain), via the Mars rover photos API at rovers.nebulum.one.</footer>
+</section>
+
+</body>
+</html>
