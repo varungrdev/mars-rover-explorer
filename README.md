@@ -76,7 +76,9 @@ python scripts/hash_password.py      # asks for both passwords, prints AUTH_USER
 - **Vercel:** `vercel.json` (FastAPI service, entrypoint `api/index.py`) — deploy with `vercel deploy --prod`.
   Live: https://mars-rover-explorer-liart.vercel.app
 - **Render:** `render.yaml` Blueprint (free web service). Dashboard → New → Blueprint → select this repo.
-  Redeploys automatically on every push to `main`. Live: https://mars-rover-explorer-ot80.onrender.com
+  Live: https://mars-rover-explorer-ot80.onrender.com. After pushing to GitHub, deploy with
+  Render dashboard → Manual Deploy → Deploy latest commit. (For automatic deploys on push, install Render's GitHub app.)
+  Set `AUTH_USERS` under Environment, and use `/healthz` as the health check path.
 
 ## Credits
 
